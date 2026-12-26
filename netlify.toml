@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # These two are public by design (they reach every visitor's browser).
+  NEXT_PUBLIC_SUPABASE_URL = "https://cnzhewzziblgkrufxdog.supabase.co"
+  NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_ITAtlbeWlBUz5-Y1O9ITXw_R_xX7bkk"
+  NEXT_PUBLIC_SITE_URL = "https://algobuddystudio.in"
+
+# Add SUPABASE_SERVICE_ROLE_KEY in Netlify > Site configuration > Environment variables. Never put it in a file.
