@@ -35,5 +35,5 @@ export function useRedirect() {
     [reset],
   );
 
-  return { going, go };
+  return { going, go, reset };
 }
