@@ -1,6 +1,8 @@
 export type Theme = 'dark' | 'light';
 export type Accent = 'sky' | 'amber';
-export type MapsLabel = 'Directions' | 'Menu' | 'Brochure';
+export const BUTTON_TYPES = ['Directions', 'Menu', 'Price list', 'Services', 'Catalogue', 'Brochure', 'Booking', 'Offers', 'Wi-Fi'] as const;
+export type MapsLabel = (typeof BUTTON_TYPES)[number];
+export type Season = 'none' | 'winter' | 'newyear';
 export type EventType = 'tap' | 'google_review' | 'whatsapp' | 'instagram' | 'maps' | 'contact_save';
 
 /** What a visitor is allowed to see. */
@@ -25,6 +27,10 @@ export interface PublicBusiness {
   show_instagram: boolean;
   show_maps: boolean;
   show_contact: boolean;
+  season: Season;
+  season_end: string | null;
+  wifi_name: string;
+  wifi_password: string;
   is_active: true;
 }
 

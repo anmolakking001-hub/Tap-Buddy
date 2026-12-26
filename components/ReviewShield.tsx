@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, type CSSProperties, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, Send, Star } from 'lucide-react';
+import { ArrowLeft, Send, Star } from 'lucide-react';
+import { Fireworks } from './Festive';
 import AutoHeight from './AutoHeight';
 import { useRedirect } from './useRedirect';
 import { haptic, track } from '@/lib/client-events';
@@ -19,7 +21,16 @@ const morph = {
   transition: { type: 'spring', stiffness: 320, damping: 28 },
 } as const;
 
-export default function ReviewShield({ business: b }: { business: PublicBusiness }) {
+/** A check mark that draws itself. */
+const Tick = () => (
+  <svg viewBox="0 0 24 24" className="tick text-accent glow size-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M20 6 9 17l-5-5" pathLength="1" />
+  </svg>
+);
+
+const FACES = ['', '😞', '😕', '😐', '🙂', '🤩'];
+
+export default function ReviewShield({ business: b, fireworks = false }: { business: PublicBusiness; fireworks?: boolean }) {
   const [step, setStep] = useState<Step>('rate');
   const [rating, setRating] = useState(0);
   const [preview, setPreview] = useState(0);
@@ -34,7 +45,7 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
     if (!b.google_review_url) return;
     haptic();
     track(b.slug, 'google_review');
-    go(b.google_review_url, 600); // long enough to read "Thank you"
+    go(b.google_review_url, fireworks ? 1400 : 900); // long enough to read "Thank you"
   };
 
   const choose = (value: number) => {
@@ -94,7 +105,7 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
               <div className="mt-5 flex justify-between gap-1.5" role="group" aria-label="Rate from 1 to 5 stars">
                 {[1, 2, 3, 4, 5].map((value) => (
                   <motion.button
-                    style={{ animationDelay: `${380 + value * 60}ms` }}
+                    style={{ animationDelay: `${950 + value * 70}ms` }}
                     key={value}
                     type="button"
                     whileTap={{ scale: 0.9 }}
@@ -106,11 +117,12 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
                     aria-label={`${value} star${value > 1 ? 's' : ''}`}
                     className="star-in neu-press grid aspect-square w-full max-w-14 place-items-center rounded-2xl"
                   >
-                    <Star className={`star size-7 ${value <= preview ? 'star-on' : ''}`} />
+                    <Star style={{ animationDelay: `${2.4 + value * 0.12}s` }} className={`star size-7 ${value <= preview ? 'star-on' : 'star-wave'}`} />
                   </motion.button>
                 ))}
               </div>
-              <p className="text-muted mt-4 text-xs font-semibold" aria-hidden>
+              <p className="text-muted mt-4 flex h-6 items-center justify-center gap-2 text-xs font-semibold" aria-hidden>
+                {preview > 0 && <span key={preview} className="face">{FACES[preview]}</span>}
                 {['Tap a star to rate', 'Very poor', 'Poor', 'Okay', 'Good', 'Loved it!'][preview]}
               </p>
             </motion.div>
@@ -119,11 +131,13 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
           {step === 'happy' && (
             <motion.div key="happy" {...morph} className="flex flex-col items-center gap-3 py-2 text-center" role="status">
               <span className="relative grid place-items-center">
+                {/* outside the card, which would otherwise clip it */}
+                {fireworks && createPortal(<Fireworks />, document.body)}
                 <span className="burst" aria-hidden>
                   {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg` } as CSSProperties} />)}
                 </span>
                 <span className="success neu-inset grid size-16 place-items-center rounded-full">
-                  <Check className="text-accent glow size-8" />
+                  <Tick />
                 </span>
               </span>
               <h2 id="shield-title" className="text-lg font-bold">Thank you!</h2>
@@ -170,7 +184,7 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
           {step === 'sent' && (
             <motion.div key="sent" {...morph} className="flex flex-col items-center gap-3 py-2 text-center" role="status">
               <span className="neu-inset grid size-16 place-items-center rounded-full">
-                <Check className="text-accent glow size-8" />
+                <Tick />
               </span>
               <h2 id="shield-title" className="text-lg font-bold">Sent to the owner</h2>
               {b.show_whatsapp && b.whatsapp && (

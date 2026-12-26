@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import LogoUpload from './LogoUpload';
+import { defaultSeasonEnd } from '@/lib/season';
+import { BUTTON_TYPES } from '@/lib/types';
 import { supabase } from '@/lib/supabase';
 import { normalizeInstagram, normalizePhone, normalizeUrl, normalizeWhatsApp, RESERVED_SLUGS, slugify } from '@/lib/links';
 import type { Business } from '@/lib/types';
@@ -34,6 +36,10 @@ function initial(b: Business | null) {
     show_instagram: b?.show_instagram ?? true,
     show_maps: b?.show_maps ?? true,
     show_contact: b?.show_contact ?? true,
+    season: b?.season ?? 'none',
+    season_end: b?.season_end ?? defaultSeasonEnd(),
+    wifi_name: b?.wifi_name ?? '',
+    wifi_password: b?.wifi_password ?? '',
   };
 }
 type Values = ReturnType<typeof initial>;
@@ -109,6 +115,10 @@ export default function BusinessForm({ business, isAdmin, onSaved }: Props) {
       show_instagram: v.show_instagram,
       show_maps: v.show_maps,
       show_contact: v.show_contact,
+      season: v.season,
+      season_end: v.season === 'none' ? null : v.season_end || defaultSeasonEnd(),
+      wifi_name: v.wifi_name.trim(),
+      wifi_password: v.wifi_password,
     };
     const payload = isAdmin
       ? { ...editable, name: v.name.trim(), slug, logo_url: normalizeUrl(v.logo_url), theme: v.theme, accent: v.accent, show_public_review_link: v.show_public_review_link }
@@ -163,12 +173,25 @@ export default function BusinessForm({ business, isAdmin, onSaved }: Props) {
       {input('whatsapp_message', 'WhatsApp pre-typed message', { maxLength: 300 })}
       {input('phone', 'Phone for Save Contact (optional)', { inputMode: 'tel' })}
       {input('instagram', 'Instagram username or link', { autoCapitalize: 'none' })}
-      {input('maps_url', 'Maps / brochure link', { inputMode: 'url', autoCapitalize: 'none' })}
-      <Field label="Third button label">
+      <Field label="Third button">
         <select className="field" value={v.maps_label} onChange={(e) => set('maps_label', e.target.value as Values['maps_label'])}>
-          <option>Directions</option><option>Menu</option><option>Brochure</option>
+          {BUTTON_TYPES.map((type) => <option key={type}>{type}</option>)}
         </select>
       </Field>
+      {v.maps_label === 'Wi-Fi' ? (
+        <>
+          {input('wifi_name', 'Wi-Fi name (anyone with the card link can see it)', { maxLength: 40, autoCapitalize: 'none' })}
+          {input('wifi_password', 'Wi-Fi password', { maxLength: 63, autoCapitalize: 'none', autoComplete: 'off' })}
+        </>
+      ) : (
+        input('maps_url', `${v.maps_label} link`, { inputMode: 'url', autoCapitalize: 'none' })
+      )}
+      <Field label="Festive theme">
+        <select className="field" value={v.season} onChange={(e) => set('season', e.target.value as Values['season'])}>
+          <option value="none">None</option><option value="newyear">New Year</option><option value="winter">Winter</option>
+        </select>
+      </Field>
+      {v.season !== 'none' && input('season_end', 'Last day (removes itself after this)', { type: 'date', required: true })}
       {input('offer_text', 'Offer strip text', { maxLength: 90, placeholder: 'Flat 10% off on your next visit' })}
       <Switch label="Show offer strip" on={v.offer_enabled} onChange={(on) => set('offer_enabled', on)} />
       <fieldset className="neu-inset flex flex-col gap-1 rounded-2xl p-4 sm:col-span-2">
@@ -177,7 +200,7 @@ export default function BusinessForm({ business, isAdmin, onSaved }: Props) {
         <div className="grid gap-x-6 sm:grid-cols-2">
           <Switch label="WhatsApp" on={v.show_whatsapp} onChange={(on) => set('show_whatsapp', on)} />
           <Switch label="Instagram" on={v.show_instagram} onChange={(on) => set('show_instagram', on)} />
-          <Switch label="Maps / Menu" on={v.show_maps} onChange={(on) => set('show_maps', on)} />
+          <Switch label="Third button" on={v.show_maps} onChange={(on) => set('show_maps', on)} />
           <Switch label="Save Contact" on={v.show_contact} onChange={(on) => set('show_contact', on)} />
         </div>
       </fieldset>

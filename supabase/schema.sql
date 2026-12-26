@@ -64,6 +64,16 @@ alter table public.businesses
   add column if not exists show_maps boolean not null default true,
   add column if not exists show_contact boolean not null default true;
 
+-- Seasonal theme, Wi-Fi button and more button types.
+alter table public.businesses
+  add column if not exists season text not null default 'none' check (season in ('none','winter','newyear')),
+  add column if not exists season_end date,
+  add column if not exists wifi_name text not null default '' check (length(wifi_name) <= 40),
+  add column if not exists wifi_password text not null default '' check (length(wifi_password) <= 63);
+alter table public.businesses drop constraint if exists businesses_maps_label_check;
+alter table public.businesses add constraint businesses_maps_label_check
+  check (maps_label in ('Directions','Menu','Brochure','Price list','Catalogue','Services','Booking','Offers','Wi-Fi'));
+
 -- ───────────── Helpers and triggers ─────────────
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -145,7 +155,9 @@ create policy feedback_update on public.private_feedback for update to authentic
 create or replace function public.get_business(p_slug text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select case when b.is_active then
-    to_jsonb(b) - 'id' - 'owner_id' - 'created_at' - 'updated_at'
+    (to_jsonb(b) - 'id' - 'owner_id' - 'created_at' - 'updated_at')
+      || case when b.show_maps and b.maps_label = 'Wi-Fi' then '{}'::jsonb
+              else jsonb_build_object('wifi_name', '', 'wifi_password', '') end
   else
     jsonb_build_object('slug', b.slug, 'name', b.name, 'theme', b.theme,
                        'accent', b.accent, 'is_active', false)

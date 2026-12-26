@@ -11,7 +11,7 @@ const CARDS = [
   { type: 'google_review', label: 'Google Review Clicks', icon: Star },
   { type: 'whatsapp', label: 'WhatsApp Clicks', icon: MessageCircle },
   { type: 'instagram', label: 'Instagram Clicks', icon: InstagramIcon },
-  { type: 'maps', label: 'Maps / Menu', icon: MapPin },
+  { type: 'maps', label: 'Third Button', icon: MapPin },
   { type: 'contact_save', label: 'Contact Saves', icon: Contact },
 ] as const;
 

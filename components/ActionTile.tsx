@@ -17,9 +17,11 @@ interface Props {
   onActivate?: () => void;
   tint: string;
   hint: string;
+  /** true = open something on this page instead of leaving it */
+  stay?: boolean;
 }
 
-export default function ActionTile({ slug, event, label, icon: Icon, href, onActivate, tint, hint }: Props) {
+export default function ActionTile({ slug, event, label, icon: Icon, href, onActivate, tint, hint, stay }: Props) {
   const { pressed, handlers } = usePress();
   const { going, go } = useRedirect();
   const tile = 'neu-press tile flex h-full w-full flex-col items-center justify-center gap-1 rounded-3xl text-sm font-bold';
@@ -39,7 +41,7 @@ export default function ActionTile({ slug, event, label, icon: Icon, href, onAct
     haptic();
     track(slug, event);
     onActivate?.();
-    go(href);
+    if (!stay) go(href);
   };
 
   return (

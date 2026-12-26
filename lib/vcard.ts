@@ -16,7 +16,7 @@ export function buildVCard(b: PublicBusiness): string {
     phone && `TEL;TYPE=CELL:${phone}`,
     `URL:${SITE_URL}/${b.slug}`,
     b.show_instagram && b.instagram && `URL:${instagramUrl(b.instagram)}`,
-    b.show_maps && b.maps_url && `URL:${b.maps_url}`,
+    b.show_maps && b.maps_label !== 'Wi-Fi' && b.maps_url && `URL:${b.maps_url}`,
     b.tagline && `NOTE:${escape(b.tagline)}`,
     'END:VCARD',
   ];

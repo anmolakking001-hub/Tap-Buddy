@@ -70,3 +70,7 @@ non-commercial use only, so a paid client service needs Pro.
 - "Clicks" counts taps on buttons, not reviews actually posted or contacts actually saved.
 - Tracking and feedback are public endpoints. Feedback is limited to 20 per business per 10 minutes;
   analytics can be inflated by someone determined. Add a CAPTCHA or edge rate limit if that happens.
+
+## Festive theme
+`/admin` or `/dashboard` > edit > **Festive theme**: New Year or Winter, with a last day (default 10 January).
+The card checks the date in India time and drops the theme by itself after that day.
