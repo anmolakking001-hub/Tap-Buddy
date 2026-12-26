@@ -21,6 +21,10 @@ export interface PublicBusiness {
   offer_text: string;
   offer_enabled: boolean;
   show_public_review_link: boolean;
+  show_whatsapp: boolean;
+  show_instagram: boolean;
+  show_maps: boolean;
+  show_contact: boolean;
   is_active: true;
 }
 

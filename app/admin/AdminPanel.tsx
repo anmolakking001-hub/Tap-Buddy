@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Copy, ExternalLink, Pause, Pencil, Play, Plus, QrCode, Trash2 } from 'lucide-react';
 import BusinessForm from '@/components/BusinessForm';
 import OwnerLogin from '@/components/OwnerLogin';
+import Skeleton from '@/components/Skeleton';
 import QrModal from '@/components/QrModal';
 import StatCards from '@/components/StatCards';
 import { useBusinesses } from '@/components/useBusinesses';
@@ -69,10 +70,10 @@ export default function AdminPanel() {
       )}
 
       {(error || notice) && <p role="status" className="text-sm break-all">{error || notice}</p>}
-      {!list && !error && <p className="text-muted">Loading…</p>}
+      {!list && !error && <Skeleton />}
       {list?.length === 0 && <p className="text-muted">No businesses yet. Tap Add to create the first card.</p>}
 
-      <ul className="flex flex-col gap-4">
+      <ul className="grid items-start gap-4 md:grid-cols-2">
         {shown?.map((b) => (
           <li key={b.id} className="neu-raised flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
             <div className="min-w-0">

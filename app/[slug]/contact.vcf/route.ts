@@ -5,7 +5,7 @@ import { buildVCard } from '@/lib/vcard';
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const business = await getBusiness(slug);
-  if (!business || !business.is_active) return new Response('Not found', { status: 404 });
+  if (!business || !business.is_active || !business.show_contact) return new Response('Not found', { status: 404 });
 
   return new Response(buildVCard(business), {
     headers: {

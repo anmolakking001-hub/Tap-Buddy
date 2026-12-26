@@ -13,7 +13,7 @@ interface Props {
   event: EventType;
   label: string;
   icon: ComponentType<{ className?: string }>;
-  href: string | null;
+  href: string;
   onActivate?: () => void;
   tint: string;
   hint: string;
@@ -22,7 +22,7 @@ interface Props {
 export default function ActionTile({ slug, event, label, icon: Icon, href, onActivate, tint, hint }: Props) {
   const { pressed, handlers } = usePress();
   const { going, go } = useRedirect();
-  const tile = 'neu-press tile flex aspect-[1.08] flex-col items-center justify-center gap-1 rounded-3xl text-sm font-bold';
+  const tile = 'neu-press tile flex h-full w-full flex-col items-center justify-center gap-1 rounded-3xl text-sm font-bold';
   const style = { '--tint': tint } as CSSProperties;
   const face = (icon: ReactNode) => (
     <>
@@ -31,14 +31,6 @@ export default function ActionTile({ slug, event, label, icon: Icon, href, onAct
       <span className="text-muted text-[11px] font-medium">{hint}</span>
     </>
   );
-
-  if (!href) {
-    return (
-      <span className={`${tile} opacity-40`} style={style} aria-disabled="true">
-        {face(<Icon className="size-6" />)}
-      </span>
-    );
-  }
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;

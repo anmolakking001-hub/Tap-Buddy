@@ -60,7 +60,7 @@ export default function StatCards({ businessId }: { businessId: string | null })
         ))}
       </div>
       {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {CARDS.map(({ type, label, icon: Icon }) => (
           <div key={type} className="neu-raised rounded-2xl p-4">
             <Icon className="text-accent size-5" />

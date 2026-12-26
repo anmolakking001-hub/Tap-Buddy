@@ -30,6 +30,10 @@ function initial(b: Business | null) {
     offer_text: b?.offer_text ?? '',
     offer_enabled: b?.offer_enabled ?? false,
     show_public_review_link: b?.show_public_review_link ?? true,
+    show_whatsapp: b?.show_whatsapp ?? true,
+    show_instagram: b?.show_instagram ?? true,
+    show_maps: b?.show_maps ?? true,
+    show_contact: b?.show_contact ?? true,
   };
 }
 type Values = ReturnType<typeof initial>;
@@ -50,6 +54,15 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     <label className="flex flex-col gap-1.5">
       <span className="text-muted px-1 text-xs font-semibold">{label}</span>
       {children}
+    </label>
+  );
+}
+
+function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-3 py-2 text-sm font-semibold">
+      {label}
+      <input type="checkbox" role="switch" className="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 }
@@ -92,6 +105,10 @@ export default function BusinessForm({ business, isAdmin, onSaved }: Props) {
       maps_label: v.maps_label,
       offer_text: v.offer_text.trim(),
       offer_enabled: v.offer_enabled,
+      show_whatsapp: v.show_whatsapp,
+      show_instagram: v.show_instagram,
+      show_maps: v.show_maps,
+      show_contact: v.show_contact,
     };
     const payload = isAdmin
       ? { ...editable, name: v.name.trim(), slug, logo_url: normalizeUrl(v.logo_url), theme: v.theme, accent: v.accent, show_public_review_link: v.show_public_review_link }
@@ -153,10 +170,17 @@ export default function BusinessForm({ business, isAdmin, onSaved }: Props) {
         </select>
       </Field>
       {input('offer_text', 'Offer strip text', { maxLength: 90, placeholder: 'Flat 10% off on your next visit' })}
-      <label className="flex items-center gap-3 text-sm font-semibold">
-        <input type="checkbox" className="size-5 accent-(--accent)" checked={v.offer_enabled} onChange={(e) => set('offer_enabled', e.target.checked)} />
-        Show offer strip
-      </label>
+      <Switch label="Show offer strip" on={v.offer_enabled} onChange={(on) => set('offer_enabled', on)} />
+      <fieldset className="neu-inset flex flex-col gap-1 rounded-2xl p-4 sm:col-span-2">
+        <legend className="sr-only">Buttons on the card</legend>
+        <p className="text-muted text-xs font-semibold">Buttons on the card. Switched-off or empty buttons are hidden.</p>
+        <div className="grid gap-x-6 sm:grid-cols-2">
+          <Switch label="WhatsApp" on={v.show_whatsapp} onChange={(on) => set('show_whatsapp', on)} />
+          <Switch label="Instagram" on={v.show_instagram} onChange={(on) => set('show_instagram', on)} />
+          <Switch label="Maps / Menu" on={v.show_maps} onChange={(on) => set('show_maps', on)} />
+          <Switch label="Save Contact" on={v.show_contact} onChange={(on) => set('show_contact', on)} />
+        </div>
+      </fieldset>
       {isAdmin && (
         <>
           <Field label="Theme">

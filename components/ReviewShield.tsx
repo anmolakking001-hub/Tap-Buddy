@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Check, Send, Star } from 'lucide-react';
 import AutoHeight from './AutoHeight';
@@ -94,6 +94,7 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
               <div className="mt-5 flex justify-between gap-1.5" role="group" aria-label="Rate from 1 to 5 stars">
                 {[1, 2, 3, 4, 5].map((value) => (
                   <motion.button
+                    style={{ animationDelay: `${380 + value * 60}ms` }}
                     key={value}
                     type="button"
                     whileTap={{ scale: 0.9 }}
@@ -103,7 +104,7 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
                     onPointerLeave={() => setPreview(0)}
                     onPointerCancel={() => setPreview(0)}
                     aria-label={`${value} star${value > 1 ? 's' : ''}`}
-                    className="neu-press grid aspect-square w-full max-w-14 place-items-center rounded-2xl"
+                    className="star-in neu-press grid aspect-square w-full max-w-14 place-items-center rounded-2xl"
                   >
                     <Star className={`star size-7 ${value <= preview ? 'star-on' : ''}`} />
                   </motion.button>
@@ -117,9 +118,13 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
 
           {step === 'happy' && (
             <motion.div key="happy" {...morph} className="flex flex-col items-center gap-3 py-2 text-center" role="status">
-              <span className="neu-inset relative grid size-16 place-items-center overflow-hidden rounded-full">
-                <span className="ripple" aria-hidden />
-                <Check className="text-accent glow size-8" />
+              <span className="relative grid place-items-center">
+                <span className="burst" aria-hidden>
+                  {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg` } as CSSProperties} />)}
+                </span>
+                <span className="success neu-inset grid size-16 place-items-center rounded-full">
+                  <Check className="text-accent glow size-8" />
+                </span>
               </span>
               <h2 id="shield-title" className="text-lg font-bold">Thank you!</h2>
               {b.google_review_url ? (
@@ -168,7 +173,7 @@ export default function ReviewShield({ business: b }: { business: PublicBusiness
                 <Check className="text-accent glow size-8" />
               </span>
               <h2 id="shield-title" className="text-lg font-bold">Sent to the owner</h2>
-              {b.whatsapp && (
+              {b.show_whatsapp && b.whatsapp && (
                 <a
                   href={whatsappUrl(b.whatsapp, `Feedback for ${b.name} (${rating}/5): ${message.trim()}`)}
                   onClick={() => track(b.slug, 'whatsapp')}

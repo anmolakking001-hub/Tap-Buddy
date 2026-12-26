@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { LogOut } from 'lucide-react';
+import Skeleton from './Skeleton';
 import { supabase } from '@/lib/supabase';
 
 type State = 'loading' | 'out' | 'in' | 'denied';
@@ -58,7 +59,7 @@ export default function AuthGate({ title, adminOnly = false, children }: { title
 
   const signOut = () => void supabase().auth.signOut();
 
-  if (state === 'loading') return <main className="page items-center justify-center text-muted">Loading…</main>;
+  if (state === 'loading') return <main className="page items-center"><div className="w-full max-w-3xl"><Skeleton rows={4} /></div></main>;
 
   if (state === 'out') {
     return (
@@ -87,7 +88,7 @@ export default function AuthGate({ title, adminOnly = false, children }: { title
 
   return (
     <div className="page">
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <header className="flex items-center justify-between">
           <h1 className="text-xl font-extrabold">{title}</h1>
           <button type="button" onClick={signOut} aria-label="Sign out" className="neu-press grid size-11 place-items-center rounded-full">

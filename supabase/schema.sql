@@ -57,6 +57,13 @@ create index if not exists private_feedback_biz_time
   on public.private_feedback (business_id, created_at desc);
 create index if not exists businesses_owner on public.businesses (owner_id);
 
+-- Switches for the four card buttons (safe to re-run on an existing database).
+alter table public.businesses
+  add column if not exists show_whatsapp boolean not null default true,
+  add column if not exists show_instagram boolean not null default true,
+  add column if not exists show_maps boolean not null default true,
+  add column if not exists show_contact boolean not null default true;
+
 -- ───────────── Helpers and triggers ─────────────
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
